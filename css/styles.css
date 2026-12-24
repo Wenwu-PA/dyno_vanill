@@ -1,0 +1,74 @@
+body {
+    margin: 0;
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: rgb(210, 210, 210);
+}
+
+.game-rect {
+    position: relative;
+    width: 1115px;
+    height: 360px;
+    overflow: hidden;
+    image-rendering: pixelated;
+    background-image: url("../images/ground.png"), url("../images/sky.png");
+    background-size: 680px 50px, 1115px 310px;
+    background-repeat: repeat-x;
+    animation: passThrough 5s linear infinite;
+}
+
+@keyframes passThrough {
+    from {
+        background-position: 0 bottom, 0 top;
+    }
+
+    to {
+        background-position: -1360px bottom, -1115px top;
+    }
+}
+
+.hero {
+    position: absolute;
+    top: 262px;
+    left: 60px;
+    width: 68px;
+    height: 48px;
+    animation: run 0.3s steps(1) infinite;
+}
+
+@keyframes run {
+    0%, 100% {
+        background-image: url("../images/dino1.png");
+    }
+
+    33% {
+        background-image: url("../images/dino2.png");
+    }
+
+    66% {
+        background-image: url("../images/dino3.png");
+    }
+}
+
+.obstacle {
+    position: absolute;
+    bottom: 50px;
+    background: url("../images/rock.png") center / 100% 100%;
+}
+
+.obstacle.small-rock {
+    width: 25px;
+    height: 50px;
+}
+
+.obstacle.rock {
+    width: 40px;
+    height: 30px;
+}
+
+.obstacle.large-rock {
+    width: 30px;
+    height: 70px;
+}
