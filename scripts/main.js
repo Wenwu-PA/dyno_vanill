@@ -1,6 +1,11 @@
 const gameRect = document.querySelector('.game-rect');
 const hero = document.querySelector('.hero');
 
+const points = document.querySelector('#points');
+const gameOver = document.querySelector('.game-over');
+const result = document.querySelector('#result');
+let score = 0;
+
 // Настройки прыжка
 const topPeak = 100;   
 const bottomFloor = 262;
@@ -42,7 +47,9 @@ function spawnObstacle() {
   obstacles.push({
     element: el,
     x: startX,
-    width: type.width
+    width: type.width,
+    height: el.offsetHeight,
+    passed: false
   });
 }
 
@@ -80,7 +87,22 @@ function gameLoop(currentTime) {
     obs.x -= gameSpeed * deltaTime;
     obs.element.style.left = `${obs.x}px`;
 
-    if (obs.x + obs.width < 0) {
+    // Небольшие отступы учитывают прозрачные края спрайта.
+    const right = obs.x + obs.width;
+    if (obs.x < 120 && right > 72 && bottomFloor - currentTop < obs.height - 4) {
+      result.textContent = score;
+      gameOver.hidden = false;
+      gameRect.classList.add('paused');
+      return;
+    }
+
+    if (!obs.passed && right < hero.offsetLeft) {
+      obs.passed = true;
+      score++;
+      points.textContent = score;
+    }
+
+    if (right < 0) {
       obs.element.remove();
       obstacles.splice(i, 1);
     }
@@ -90,7 +112,7 @@ function gameLoop(currentTime) {
 }
 
 document.addEventListener('keydown', (event) => {
-  if (event.code === 'Space' && !event.repeat && !isJumping) {
+  if (gameOver.hidden && event.code === 'Space' && !event.repeat && !isJumping) {
     event.preventDefault();
     isJumping = true;
     velocity = jumpImpulse;
@@ -104,3 +126,20 @@ document.addEventListener('keyup', (event) => {
 });
 
 requestAnimationFrame(gameLoop);
+
+document.querySelector('.game-over button').addEventListener('click', () => {
+  for (const obs of obstacles) obs.element.remove();
+  obstacles = [];
+  score = 0;
+  points.textContent = score;
+  currentTop = bottomFloor;
+  hero.style.top = currentTop + 'px';
+  isJumping = false;
+  velocity = 0;
+  spawnTimer = 0;
+  nextSpawnTime = getRandomFloat(0.5, 1.5);
+  gameOver.hidden = true;
+  gameRect.classList.remove('paused');
+  lastTime = performance.now();
+  requestAnimationFrame(gameLoop);
+});
